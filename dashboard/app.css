@@ -85,6 +85,28 @@ main { padding: 8px 28px 10px; }
 .badge.giant { color: var(--ink); border-color: #33507e; }
 .chains { color: var(--faint); font-size: 12.5px; }
 .empty { color: var(--dim); padding: 18px 4px; }
+.integrity {
+  margin: 10px 28px 0; padding: 9px 16px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: #0a1220; color: var(--dim); font-size: 13px;
+}
+.integrity.pass { border-left: 3px solid var(--signal); }
+.integrity.fail { border-left: 3px solid var(--red); color: var(--ink); }
+.integrity b { color: var(--signal); letter-spacing: .4px; }
+.integrity.fail b { color: var(--red); }
+.board .range { color: var(--dim); font-size: 13px; white-space: nowrap; }
+.badge.verdict-farm { color: #08130d; background: var(--signal); border-color: var(--signal); font-weight: 700; }
+.badge.verdict-thin { color: var(--amber); border-color: #6b4d1c; }
+.badge.verdict-skip { color: var(--faint); }
+.method, .audit { margin: 20px 28px 0; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.method h2, .audit h2 { margin: 0 0 4px; font-size: 17px; }
+.method p, .audit p { color: var(--dim); font-size: 13.5px; margin: 0 0 12px; }
+.mini { width: 100%; border-collapse: collapse; font-size: 13px; margin: 0 0 12px; }
+.mini th, .mini td { padding: 6px 10px; border-bottom: 1px solid #16233c; text-align: left; vertical-align: top; }
+.mini thead th { color: var(--dim); font-size: 11.5px; text-transform: uppercase; letter-spacing: .6px; }
+.mini th.num, .mini td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.mini .slug { color: var(--faint); font-size: 12px; display: block; }
+.audit details summary { cursor: pointer; color: var(--signal); font-size: 13.5px; }
+.audit-scroll { max-height: 320px; overflow-y: auto; margin-top: 8px; }
 .live { margin: 20px 28px 0; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .live h2 { margin: 0 0 4px; font-size: 17px; }
 .live p { color: var(--dim); font-size: 13.5px; margin: 0 0 12px; }

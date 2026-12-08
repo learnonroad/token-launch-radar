@@ -10,7 +10,43 @@
  * financial advice; it is a usage checklist for a protocol that records
  * no token yet.
  */
+import { FARM_ECONOMICS as E } from './config.ts';
 import type { SnapshotProtocol } from './model.ts';
+
+export interface FarmVerdict {
+  verdict: 'farm' | 'thin' | 'skip';
+  /** Expected reward for one farmer, under the stated assumptions. */
+  expected_reward_usd: number;
+  /** The plan's full cost: gas, priced time and incidentals. */
+  est_cost_usd: number;
+  net_usd: number;
+  /** Assumed competing wallets sharing the reward pool. */
+  crowd: number;
+}
+
+/**
+ * The farm verdict: a net-value judgement, not a step list. The model is
+ * deliberately simple and every assumption is a named constant in
+ * lib/config.ts (FARM_ECONOMICS), printed on the dashboard beside the
+ * verdicts: an assumed reward pool (a share of the protocol's raw
+ * implied value, scaled by its launch odds) split across an assumed
+ * crowd of competing wallets, against the plan's cost — gas on the
+ * protocol's cheapest chain for the plan's seven weeks, plus the plan's
+ * hands-on hours priced, plus incidentals. Farm needs real headroom
+ * (net at least the threshold and expected reward at least twice the
+ * cost); thin is any positive net; everything else is skip, which on
+ * this snapshot is most of the board — that is the honest answer for
+ * small, unlikely or crowded protocols.
+ */
+export function farmVerdict(p: SnapshotProtocol, rawImplied: number, odds: number): FarmVerdict {
+  const gasPerWeek = Math.min(...p.chains.map((c) => E.gasPerWeekUsd[c] ?? E.gasPerWeekDefaultUsd));
+  const cost = Math.round(gasPerWeek * E.weeks + E.hoursTotal * E.hourlyUsd + E.miscUsd);
+  const crowd = Math.min(E.crowdMax, Math.max(E.crowdMin, Math.round(p.tvl_usd / E.crowdTvlPerWallet)));
+  const expected = Math.round(((rawImplied * E.rewardPoolShare * odds) / crowd) * 100) / 100;
+  const net = Math.round((expected - cost) * 100) / 100;
+  const verdict = net >= E.farmNetMinUsd && expected >= E.farmRatioMin * cost ? 'farm' : net > 0 ? 'thin' : 'skip';
+  return { verdict, expected_reward_usd: expected, est_cost_usd: cost, net_usd: net, crowd };
+}
 
 function money(usd: number): string {
   if (usd >= 1e9) return `$${(usd / 1e9).toFixed(2)}B`;

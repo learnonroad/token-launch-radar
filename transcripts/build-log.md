@@ -70,3 +70,39 @@ with the make.fun kit's bundle command at submission time.
 - 11:18Z — publishing the repository to GitHub (learnonroad/token-launch-radar)
   via the GitHub API. NOT submitted to make.fun: submission needs the
   user's separate confirmation.
+
+## v2 upgrade (2026-12-08, after the competitor teardown)
+
+- Teardown of the leading entries found four shared layers v1 lacked:
+  launch-odds (expected-value) ranking, out-of-sample factor validation,
+  uncertainty intervals, and farm verdicts instead of bare farm steps.
+  The user confirmed the v2 upgrade and resubmission.
+- lib/validate.ts (new): candidate value bases compared by leave-one-out
+  and walk-forward log-MAE on the snapshot's 128 token-bearing protocols.
+  Log-log scale curve (a=6.9646, b=0.5223) LOO 1.5959 / WF 1.6171 beat the
+  global median multiple (1.8070 / 1.8658) and the v1 category multiple
+  (1.9071 / 1.9251, dropped). Growth, maturity and breadth factors were
+  refitted on the curve's residuals; none beat the base in both tests, so
+  all three are dropped as value factors (maturity's signal — age —
+  returns through the odds layer). Verdicts are computed at run time and
+  printed in the dashboard's Methodology section and the README.
+- Launch odds: age bucket x category launch rates, shrunk (bucket k=20
+  toward the 0.507 global rate, cell k=8 toward the bucket rate), clamped
+  [0.02, 0.85]. LOO Brier 0.2096 vs 0.2500 flat-rate baseline, AUC 0.7295
+  (age-only: 0.2188 / 0.6063). The board now ranks by raw x odds.
+- Intervals: 200 bootstrap resamples (mulberry32, fixed seed 0x5eed200)
+  refitting curve and odds; every row carries p10-p90 for expected value
+  and rank. Two consecutive runs verified byte-identical (board.json,
+  data.js, dossier.json) after the change.
+- Farm verdicts (lib/farm.ts farmVerdict, assumptions in
+  FARM_ECONOMICS): pool 3% of raw value, crowd = one wallet per $25K TVL
+  clamped [400, 80,000], cheapest-chain gas x 7 weeks + 2.5h at $12/h +
+  $5. Result on this snapshot: 77 farm / 72 thin / 49 skip.
+- Audit + integrity: the dashboard accounts for all 758 protocols
+  (198 ranked, 416 live, 144 excluded with named reasons) and an
+  integrity strip recomputes the #1 row in the browser — PASS on the
+  regenerated screenshots (board, Steakhouse Financial detail at its new
+  rank #4, watchlist-filtered board; 240-260 KB each).
+- Top of the board changed completely: v1's raw-value leader
+  (Steakhouse Financial) is #4 by expected value; USDD leads, then
+  Polymarket International, Sentora Curator, Steakhouse, Veda.

@@ -21,11 +21,16 @@
 <section class="model-note">
   <strong>How to read this board.</strong>
   Every protocol here records no token on DefiLlama and is not a wrapped, staked or bridged
-  product of one that trades. Its implied value is a model claim, not a forecast:
-  TVL &times; the median market-cap/TVL multiple its category actually trades at, adjusted for
-  7-day TVL momentum, for how long it has run with no token, and for chain breadth.
-  A launch is never promised; the farm plan under each protocol is what a reader can do meanwhile.
+  product of one that trades. Each is ranked by an <b>expected launch value</b>: a raw implied
+  value from a log-log scale curve fitted on the snapshot's own token-bearing protocols
+  (log market cap on log TVL), times its launch odds — the snapshot's launch rate for
+  protocols of its age and category, validated leave-one-out. Every row carries a bootstrap
+  range, not just a point, and a farm verdict that prices its plan. The v1 model's category
+  multiple and its growth, maturity and breadth factors were tested against this curve and
+  dropped; the verdict table under Methodology shows the numbers. A launch is never promised.
 </section>
+
+<section class="integrity" id="integrity">Integrity: checking this board against its own model…</section>
 
 <section class="controls" aria-label="Board controls">
   <input id="q" type="search" placeholder="Search name, slug, category or chain">
@@ -34,7 +39,9 @@
   <label class="check"><input id="watch" type="checkbox"> Watchlist only</label>
   <label class="check"><input id="surging" type="checkbox"> Surging (7d &ge; +10%)</label>
   <select id="sort" aria-label="Sort">
-    <option value="rank">Sort: implied value</option>
+    <option value="rank">Sort: expected value</option>
+    <option value="raw">Sort: raw implied value</option>
+    <option value="odds">Sort: launch odds</option>
     <option value="tvl">Sort: TVL</option>
     <option value="change">Sort: 7d change</option>
     <option value="age">Sort: age (oldest first)</option>
@@ -53,9 +60,11 @@
         <th class="num sortable" data-key="tvl">TVL</th>
         <th class="num sortable" data-key="change">7d %</th>
         <th class="num sortable" data-key="age">Age</th>
-        <th>Chains</th>
         <th>Signals</th>
-        <th class="num sortable" data-key="implied">Implied value</th>
+        <th class="num sortable" data-key="odds">Odds</th>
+        <th class="num sortable" data-key="implied">Expected value</th>
+        <th class="num">Range (p10–p90)</th>
+        <th>Verdict</th>
       </tr>
     </thead>
     <tbody id="rows"></tbody>
@@ -63,12 +72,16 @@
   <p class="empty" id="empty" hidden>No protocol matches those filters. Loosen one and the radar sweeps again.</p>
 </main>
 
+<section class="method" id="method"></section>
+
 <section class="live">
   <h2>Already trading — the yardstick, kept off the board</h2>
   <p>These protocols already have a token. They are never ranked here; their market-cap/TVL
   ratios are what the board's category multiples are measured from.</p>
   <div class="live-grid" id="live"></div>
 </section>
+
+<section class="audit" id="audit"></section>
 
 <footer>
   <p id="source-line"></p>
